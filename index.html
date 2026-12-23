@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXPRESS — Entrega Rápida Diária | Florianópolis • Joinville • Curitiba</title>
+  <meta name="description" content="Coleta pela manhã e entrega na mesma tarde no eixo Florianópolis (São José), Joinville e Curitiba. Entregas expressas para PF e PJ com simulação e cotação rápida via WhatsApp." />
+
+  <!-- Google Fonts: Montserrat & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================
+       DESIGN TOKENS & RESET
+    ========================= */
+    :root {
+      --navy: #0F1D32;
+      --navy-light: #172B49;
+      --navy-dark: #091220;
+      --orange: #F9461C;
+      --orange-hover: #E03A12;
+      --orange-soft: rgba(249, 70, 28, 0.12);
+      --white: #FFFFFF;
+      --gray-bg: #F4F6F9;
+      --gray-border: #E2E8F0;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --green-wpp: #25D366;
+      --green-wpp-hover: #1EBE5D;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 10px rgba(15, 29, 50, 0.06);
+      --shadow-md: 0 12px 32px rgba(15, 29, 50, 0.12);
+      --shadow-lg: 0 22px 54px rgba(9, 18, 32, 0.28);
+      --transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background-color: var(--gray-bg);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================
+       SCROLL PROGRESS BAR
+    ========================= */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--orange), #ff7b54);
+      z-index: 1100;
+      transition: width 0.08s linear;
+    }
+
+    /* =========================
+       ANIMATIONS & REVEAL
+    ========================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.reveal-left {
+      transform: translateX(-28px);
+    }
+
+    .reveal.reveal-right {
+      transform: translateX(28px);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
+    }
+
+    @keyframes pulseDot {
+      0% { transform: scale(1); opacity: 0.85; }
+      70% { transform: scale(2.2); opacity: 0; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    @keyframes dashMove {
+      to { stroke-dashoffset: -36; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* =========================
+       BUTTONS
+    ========================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: var(--radius-sm);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background-color: var(--orange);
+      color: var(--white);
+      box-shadow: 0 8px 22px rgba(249, 70, 28, 0.35);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--orange-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(249, 70, 28, 0.45);
+    }
+
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0) 100%);
+      animation: shimmer 3.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .btn-outline-light {
+      background-color: transparent;
+      color: var(--white);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-outline-light:hover {
+      border-color: var(--white);
+      background-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* =========================
+       HEADER / NAVBAR
+    ========================= */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: rgba(15, 29, 50, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 1000;
+      padding: 14px 0;
+      transition: var(--transition);
+    }
+
+    .header.scrolled {
+      padding: 10px 0;
+      box-shadow: 0 8px 28px rgba(9, 18, 32, 0.35);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .logo-img {
+      height: 46px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      background-color: #0F1D32;
+      mix-blend-mode: lighten;
+    }
+
+    .logo-img-footer {
+      height: 54px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      background-color: #091220;
+      mix-blend-mode: lighten;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: var(--transition);
+      position: relative;
+      padding: 4px 0;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      height: 2px;
+      background-color: var(--orange);
+      transition: width 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--white);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .header-cta {
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      border-radius: 999px;
+      background-color: var(--orange);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      white-space: nowrap;
+      border: none;
+      cursor: pointer;
+    }
+
+    .header-cta:hover {
+      background-color: var(--orange-hover);
+      transform: translateY(-1px);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--white);
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    /* =========================
+       HERO SECTION
+    ========================= */
+    .hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, #162b4a 100%);
+      color: var(--white);
+      padding: 126px 0 88px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 540px;
+      height: 540px;
+      background: radial-gradient(circle, rgba(249, 70, 28, 0.2) 0%, rgba(249, 70, 28, 0) 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      bottom: -140px;
+      left: -140px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background-color: rgba(249, 70, 28, 0.14);
+      border: 1px solid rgba(249, 70, 28, 0.45);
+      color: #FF947A;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: 'Montserrat', sans-serif;
+      margin-bottom: 22px;
+      letter-spacing: 0.3px;
+    }
+
+    .pulse-dot {
+      position: relative;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--orange);
+      display: inline-block;
+    }
+
+    .pulse-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-color: var(--orange);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(2.15rem, 4.2vw, 3.45rem);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-title span {
+      color: var(--orange);
+    }
+
+    .hero-subtitle {
+      font-size: 1.12rem;
+      color: rgba(255, 255, 255, 0.84);
+      margin-bottom: 32px;
+      max-width: 580px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 38px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .stat-card {
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      background-color: rgba(255, 255, 255, 0.09);
+      transform: translateY(-3px);
+      border-color: rgba(249, 70, 28, 0.45);
+    }
+
+    .stat-value {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--orange);
+      margin-bottom: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 500;
+    }
+
+    /* Hero Right Summary Card */
+    .hero-visual-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-lg);
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    .hero-visual-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-visual-header h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #86EFAC;
+      background-color: rgba(37, 211, 102, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(37, 211, 102, 0.35);
+    }
+
+    .mini-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .timeline-marker {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: rgba(249, 70, 28, 0.18);
+      color: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .timeline-row strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--white);
+      margin-bottom: 2px;
+    }
+
+    .timeline-row span {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    /* =========================
+       SECTIONS GENERAL
+    ========================= */
+    .section {
+      padding: 86px 0;
+    }
+
+    .section-white {
+      background-color: var(--white);
+    }
+
+    .section-navy {
+      background-color: var(--navy);
+      color: var(--white);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 50px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      color: var(--orange);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .section-navy .section-title {
+      color: var(--white);
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 1.03rem;
+    }
+
+    .section-navy .section-subtitle {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* =========================
+       COMO FUNCIONA
+    ========================= */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+    }
+
+    .step-card {
+      background-color: var(--white);
+      border-radius: var(--radius-md);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-border);
+      transition: var(--transition);
+    }
+
+    .step-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(249, 70, 28, 0.45);
+    }
+
+    .step-number {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      font-style: italic;
+      color: rgba(249, 70, 28, 0.2);
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+
+    .step-card h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .step-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* =========================
+       MAPA INTERATIVO DA ROTA
+    ========================= */
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 30px;
+      align-items: stretch;
+    }
+
+    .map-container {
+      background: linear-gradient(145deg, #091220 0%, #0d1b30 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .route-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .route-line-animated {
+      stroke-dasharray: 10 8;
+      animation: dashMove 1.4s linear infinite;
+    }
+
+    .city-node {
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .city-node:hover .node-core {
+      fill: #ff6a45;
+      r: 10;
+    }
+
+    .city-node .node-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseDot 2s infinite;
+    }
+
+    .city-node.active .node-ring {
+      stroke: var(--orange);
+      stroke-width: 3;
+      opacity: 1;
+    }
+
+    .route-detail-card {
+      background-color: var(--navy-light);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+    }
+
+    .city-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .city-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: 'Montserrat', sans-serif;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background-color: transparent;
+      color: rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .city-pill:hover,
+    .city-pill.active {
+      background-color: var(--orange);
+      border-color: var(--orange);
+      color: var(--white);
+    }
+
+    .route-info-state {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+
+    .route-info-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    .route-info-desc {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.96rem;
+      margin-bottom: 22px;
+    }
+
+    .route-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px;
+      background-color: rgba(9, 18, 32, 0.45);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 24px;
+    }
+
+    .route-meta-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .route-meta-item span {
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .route-meta-item strong {
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* =========================
+       CALCULADORA DE COTAÇÃO
+    ========================= */
+    .calc-wrapper {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .calc-card {
+      background-color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--gray-border);
+    }
+
+    .calc-step-label {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .package-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .package-option {
+      border: 2px solid var(--gray-border);
+      border-radius: var(--radius-sm);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      background-color: #FAFBFC;
+    }
+
+    .package-option:hover {
+      border-color: rgba(249, 70, 28, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .package-option.selected {
+      border-color: var(--orange);
+      background-color: rgba(249, 70, 28, 0.06);
+      box-shadow: 0 6px 18px rgba(249, 70, 28, 0.14);
+    }
+
+    .package-option svg {
+      color: var(--navy);
+      margin-bottom: 8px;
+      transition: var(--transition);
+    }
+
+    .package-option.selected svg {
+      color: var(--orange);
+    }
+
+    .package-option strong {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.88rem;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+
+    .package-option span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .weight-control {
+      margin-bottom: 24px;
+      background-color: var(--gray-bg);
+      padding: 18px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gray-border);
+    }
+
+    .weight-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .weight-display {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--orange);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--orange);
+      cursor: pointer;
+      border: 3px solid var(--white);
+      box-shadow: 0 3px 10px rgba(249, 70, 28, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .weight-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-border);
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      background-color: #FAFBFC;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--orange);
+      background-color: var(--white);
+      box-shadow: 0 0 0 3px rgba(249, 70, 28, 0.12);
+    }
+
+    .dest-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .dest-btn {
+      padding: 11px 10px;
+      border: 1.5px solid var(--gray-border);
+      border-radius: var(--radius-sm);
+      background-color: #FAFBFC;
+      color: var(--navy);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .dest-btn:hover {
+      border-color: var(--orange);
+    }
+
+    .dest-btn.selected {
+      background-color: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+    }
+
+    .profile-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .profile-btn {
+      padding: 11px 12px;
+      border: 1.5px solid var(--gray-border);
+      border-radius: var(--radius-sm);
+      background-color: #FAFBFC;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .profile-btn.selected {
+      background-color: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+    }
+
+    /* Result Summary Panel */
+    .result-card {
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      border-top: 5px solid var(--orange);
+      position: sticky;
+      top: 96px;
+    }
+
+    .result-badge {
+      display: inline-block;
+      background-color: rgba(249, 70, 28, 0.2);
+      color: #FF9B82;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .result-card h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .price-box {
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .price-label {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.72);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .price-value {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.95rem;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--orange);
+    }
+
+    .price-sla {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: #86EFAC;
+      font-weight: 600;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .summary-row span {
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .summary-row strong {
+      color: var(--white);
+      text-align: right;
+    }
+
+    .demo-disclaimer {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.72);
+      background-color: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid var(--orange);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 22px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* =========================
+       PONTO DE COLETA
+    ========================= */
+    .pickup-card {
+      max-width: 860px;
+      margin: 0 auto;
+      background-color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--gray-border);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 28px;
+      align-items: start;
+      transition: var(--transition);
+    }
+
+    .pickup-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+
+    .pickup-icon-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--orange) 0%, #ff6e4a 100%);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(249, 70, 28, 0.35);
+    }
+
+    .pickup-badge {
+      display: inline-block;
+      background-color: rgba(15, 29, 50, 0.08);
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pickup-info h3 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .pickup-address {
+      font-size: 1.05rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .pickup-ref {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .pickup-soon {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* =========================
+       FOOTER
+    ========================= */
+    .footer {
+      background-color: var(--navy-dark);
+      color: rgba(255, 255, 255, 0.78);
+      padding: 56px 0 28px;
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 28px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .footer-route {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.4px;
+    }
+
+    .footer-route span {
+      color: var(--orange);
+      margin: 0 6px;
+    }
+
+    .footer-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      color: var(--white);
+      font-size: 1rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .footer-contact svg {
+      color: var(--green-wpp);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 24px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* =========================
+       FLOATING WHATSAPP BUTTON
+    ========================= */
+    .floating-wpp {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      background-color: var(--green-wpp);
+      color: var(--white);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 26px rgba(37, 211, 102, 0.45);
+      z-index: 999;
+      transition: var(--transition);
+    }
+
+    .floating-wpp:hover {
+      background-color: var(--green-wpp-hover);
+      transform: scale(1.1);
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .map-grid,
+      .calc-wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links,
+      .header-cta {
+        display: none;
+      }
+
+      .nav-links.active {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: var(--navy);
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        gap: 16px;
+      }
+
+      .mobile-menu-btn {
+        display: block;
+      }
+
+      .hero {
+        padding: 104px 0 64px;
+      }
+
+      .hero-stats,
+      .package-grid,
+      .dest-buttons,
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .pickup-card {
+        grid-template-columns: 1fr;
+        padding: 28px 22px;
+      }
+
+      .footer-grid {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de progresso de rolagem -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- =========================
+       HEADER FIXO
+  ========================= -->
+  <header class="header" id="siteHeader">
+    <div class="container header-inner">
+      <!-- LOGO OFICIAL: Coloque o arquivo de imagem na mesma pasta do index.html no GitHub com o nome "logo-express.png" -->
+      <a href="#" class="logo-link" aria-label="EXPRESS - Entrega Rápida Diária">
+        <img
+          src="logo-express.png"
+          alt="EXPRESS - Entrega Rápida Diária"
+          class="logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <!-- Fallback elegante em SVG caso a imagem logo-express.png não seja encontrada no preview local -->
+        <svg style="display:none;" width="215" height="44" viewBox="0 0 260 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 8H52L49 17H28L25.5 23H45L42.5 31H23L20.5 37H44L41 46H8L18 8Z" fill="#FFFFFF"/>
+          <path d="M2 27H42L37 19L58 27L37 35L42 27Z" fill="#F9461C"/>
+          <path d="M8 25.2H40V28.8H8V25.2Z" fill="#F9461C"/>
+          <text x="66" y="31" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="0.5">EXPRESS</text>
+          <text x="67" y="45" fill="#F9461C" font-family="Montserrat, sans-serif" font-weight="800" font-style="italic" font-size="9.8" letter-spacing="0.9">ENTREGA RÁPIDA DIÁRIA</text>
+        </svg>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#como-funciona">Como Funciona</a></li>
+          <li><a href="#mapa-rota">Mapa da Rota</a></li>
+          <li><a href="#calculadora">Calculadora</a></li>
+          <li><a href="#ponto-coleta">Ponto de Coleta</a></li>
+        </ul>
+      </nav>
+
+      <button class="header-cta" id="headerWppBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.93 11.93 0 0 0 5.84 1.5h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.21-3.52-8.42zM12.07 21.85h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.69.97.98-3.6-.23-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.45-4.44 9.88-9.94 9.88zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+        </svg>
+        (48) 99112-2748
+      </button>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu" type="button">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================
+       HERO SECTION
+  ========================= -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="reveal reveal-left is-visible">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          Rota Diária: Florianópolis • Joinville • Curitiba
+        </div>
+
+        <h1 class="hero-title">
+          Coleta pela manhã.<br />
+          <span>Entrega na mesma tarde.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          A solução definitiva de entrega expressa no mesmo dia para <strong>Pessoas Físicas (PF)</strong> e <strong>Empresas (PJ)</strong> que não podem esperar o prazo tradicional de transportadoras.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#calculadora" class="btn btn-primary btn-shimmer">
+            Simular Cotação Agora
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+          <a href="#mapa-rota" class="btn btn-outline-light">
+            Ver Mapa da Rota
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-value">Mesmo Dia</div>
+            <div class="stat-label">Coleta manhã / Entrega tarde</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">3 Polos</div>
+            <div class="stat-label">Eixo SC ↔ PR diário</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">PF e PJ</div>
+            <div class="stat-label">Atendimento direto</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual-card reveal reveal-right is-visible delay-1">
+        <div class="hero-visual-header">
+          <h3>Operação Expressa Diária</h3>
+          <span class="live-badge">
+            <span class="pulse-dot" style="background-color:#25D366;"></span>
+            Rota Ativa
+          </span>
+        </div>
+
+        <div class="mini-timeline">
+          <div class="timeline-row">
+            <div class="timeline-marker">01</div>
+            <div>
+              <strong>São José / Florianópolis (SC)</strong>
+              <span>Recebimento no ponto VJM Informática e coleta pela manhã.</span>
+            </div>
+          </div>
+
+          <div class="timeline-row">
+            <div class="timeline-marker">02</div>
+            <div>
+              <strong>Joinville (SC)</strong>
+              <span>Parada e conexão expressa no trajeto pela BR-101.</span>
+            </div>
+          </div>
+
+          <div class="timeline-row">
+            <div class="timeline-marker">03</div>
+            <div>
+              <strong>Curitiba (PR)</strong>
+              <span>Chegada pela BR-376 com entrega no mesmo dia à tarde.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================
+       COMO FUNCIONA
+  ========================= -->
+  <section class="section" id="como-funciona">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">Simples e Sem Burocracia</span>
+        <h2 class="section-title">Como Funciona</h2>
+        <p class="section-subtitle">
+          Em três passos rápidos sua encomenda já está na estrada com destino garantido no mesmo dia.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card reveal delay-1">
+          <div class="step-number">01</div>
+          <h3>Simule e solicite</h3>
+          <p>Escolha o tipo de pacote, peso aproximado e destino na nossa calculadora e confirme direto no WhatsApp.</p>
+        </div>
+
+        <div class="step-card reveal delay-2">
+          <div class="step-number">02</div>
+          <h3>Deixe no ponto ou colete</h3>
+          <p>Entregue no ponto oficial VJM Informática em São José/SC ou agende a coleta pela manhã na sua empresa.</p>
+        </div>
+
+        <div class="step-card reveal delay-3">
+          <div class="step-number">03</div>
+          <h3>Entrega na mesma tarde</h3>
+          <p>Seu pacote segue pela nossa rota diária dedicada e é entregue em Joinville ou Curitiba no mesmo dia.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================
+       MAPA INTERATIVO DA ROTA
+  ========================= -->
+  <section class="section section-navy" id="mapa-rota">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">Eixo SC ↔ PR</span>
+        <h2 class="section-title">Mapa da Rota Diária</h2>
+        <p class="section-subtitle">
+          Clique nas cidades do mapa ou nos botões ao lado para acompanhar cada etapa da nossa conexão pela BR-101 e BR-376.
+        </p>
+      </div>
+
+      <div class="map-grid">
+        <!-- SVG Interativo do Mapa -->
+        <div class="map-container reveal reveal-left">
+          <svg class="route-svg" viewBox="0 0 640 460" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa estilizado da rota entre São José/Florianópolis, Joinville e Curitiba">
+            <!-- Grade sutil de fundo -->
+            <defs>
+              <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="640" height="460" fill="url(#gridPattern)" rx="14"/>
+
+            <!-- Contorno estilizado Paraná (PR) -->
+            <path d="M120 40 L430 35 L475 95 L465 185 L345 190 L220 180 L110 150 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+            <text x="155" y="95" fill="rgba(255,255,255,0.22)" font-family="Montserrat, sans-serif" font-weight="900" font-size="22" letter-spacing="3">PR</text>
+
+            <!-- Contorno estilizado Santa Catarina (SC) -->
+            <path d="M110 150 L220 180 L345 190 L465 185 L490 250 L470 345 L440 415 L230 390 L135 280 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+            <text x="155" y="290" fill="rgba(255,255,255,0.22)" font-family="Montserrat, sans-serif" font-weight="900" font-size="22" letter-spacing="3">SC</text>
+
+            <!-- Rótulo do Oceano -->
+            <text x="515" y="270" fill="rgba(148,163,184,0.22)" font-family="Montserrat, sans-serif" font-weight="700" font-style="italic" font-size="13" letter-spacing="2" transform="rotate(-78 515 270)">OCEANO ATLÂNTICO</text>
+
+            <!-- Caminho base da rota (BR-101 / BR-376) -->
+            <path id="expressRoutePath" d="M445 365 C442 300, 428 255, 420 212 C412 165, 392 140, 358 105" stroke="rgba(249,70,28,0.28)" stroke-width="6" stroke-linecap="round"/>
+
+            <!-- Linha tracejada animada -->
+            <path class="route-line-animated" d="M445 365 C442 300, 428 255, 420 212 C412 165, 392 140, 358 105" stroke="#F9461C" stroke-width="3.2" stroke-linecap="round"/>
+
+            <!-- Labels de rodovias -->
+            <rect x="448" y="276" width="66" height="22" rx="6" fill="rgba(15,29,50,0.9)" stroke="rgba(255,255,255,0.2)"/>
+            <text x="481" y="291" text-anchor="middle" fill="#CBD5E1" font-family="Montserrat, sans-serif" font-weight="700" font-size="10">BR-101</text>
+
+            <rect x="315" y="140" width="66" height="22" rx="6" fill="rgba(15,29,50,0.9)" stroke="rgba(255,255,255,0.2)"/>
+            <text x="348" y="155" text-anchor="middle" fill="#CBD5E1" font-family="Montserrat, sans-serif" font-weight="700" font-size="10">BR-376</text>
+
+            <!-- Marcador animado (pacote / seta expressa) percorrendo a rota -->
+            <g>
+              <circle r="9" fill="#FFFFFF" stroke="#F9461C" stroke-width="3">
+                <animateMotion dur="5.5s" repeatCount="indefinite" path="M445 365 C442 300, 428 255, 420 212 C412 165, 392 140, 358 105"/>
+              </circle>
+              <circle r="3.5" fill="#F9461C">
+                <animateMotion dur="5.5s" repeatCount="indefinite" path="M445 365 C442 300, 428 255, 420 212 C412 165, 392 140, 358 105"/>
+              </circle>
+            </g>
+
+            <!-- NÓ 1: São José / Florianópolis -->
+            <g class="city-node active" data-city="fln" transform="translate(445, 365)">
+              <circle class="node-pulse" r="14" fill="rgba(249,70,28,0.45)"/>
+              <circle class="node-ring" r="15" fill="rgba(15,29,50,0.75)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+              <circle class="node-core" r="7.5" fill="#F9461C"/>
+              <text x="-22" y="5" text-anchor="end" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="800" font-size="14">São José / Florianópolis</text>
+              <text x="-22" y="21" text-anchor="end" fill="#FF9B82" font-family="Inter, sans-serif" font-weight="600" font-size="11">Ponto de Coleta Principal</text>
+            </g>
+
+            <!-- NÓ 2: Joinville -->
+            <g class="city-node" data-city="joi" transform="translate(420, 212)">
+              <circle class="node-pulse" r="12" fill="rgba(249,70,28,0.45)"/>
+              <circle class="node-ring" r="14" fill="rgba(15,29,50,0.75)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+              <circle class="node-core" r="7" fill="#F9461C"/>
+              <text x="-22" y="4" text-anchor="end" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="800" font-size="14">Joinville</text>
+              <text x="-22" y="20" text-anchor="end" fill="#CBD5E1" font-family="Inter, sans-serif" font-weight="500" font-size="11">Conexão Expressa</text>
+            </g>
+
+            <!-- NÓ 3: Curitiba -->
+            <g class="city-node" data-city="cwb" transform="translate(358, 105)">
+              <circle class="node-pulse" r="14" fill="rgba(249,70,28,0.45)"/>
+              <circle class="node-ring" r="15" fill="rgba(15,29,50,0.75)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+              <circle class="node-core" r="7.5" fill="#F9461C"/>
+              <text x="-22" y="4" text-anchor="end" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="800" font-size="14">Curitiba</text>
+              <text x="-22" y="20" text-anchor="end" fill="#86EFAC" font-family="Inter, sans-serif" font-weight="600" font-size="11">Entrega mesmo dia à tarde</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Card Lateral de Detalhes da Cidade -->
+        <div class="route-detail-card reveal reveal-right">
+          <div>
+            <div class="city-pills">
+              <button type="button" class="city-pill active" data-city="fln">Florianópolis / SJ</button>
+              <button type="button" class="city-pill" data-city="joi">Joinville</button>
+              <button type="button" class="city-pill" data-city="cwb">Curitiba</button>
+            </div>
+
+            <div class="route-info-state" id="cityState">Santa Catarina • Origem Principal</div>
+            <h3 class="route-info-title" id="cityTitle">São José / Florianópolis</h3>
+            <p class="route-info-desc" id="cityDesc">
+              Ponto oficial de coleta na VJM Informática (Campinas, São José/SC). Recebimento ágil pela manhã para embarque imediato na rota expressa.
+            </p>
+
+            <div class="route-meta-list">
+              <div class="route-meta-item">
+                <span>Rodovia principal</span>
+                <strong id="cityRoad">BR-101 Norte</strong>
+              </div>
+              <div class="route-meta-item">
+                <span>Janela ilustrativa</span>
+                <strong id="cityTime">Saída pela manhã</strong>
+              </div>
+              <div class="route-meta-item">
+                <span>Modalidade</span>
+                <strong id="cityMode">PF e PJ • Diário</strong>
+              </div>
+            </div>
+          </div>
+
+          <a href="#calculadora" class="btn btn-primary btn-full">
+            Simular envio neste trecho
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================
+       CALCULADORA DE COTAÇÃO (MODO APRESENTAÇÃO)
+  ========================= -->
+  <section class="section" id="calculadora">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">Modo Apresentação</span>
+        <h2 class="section-title">Calculadora de Cotação Expressa</h2>
+        <p class="section-subtitle">
+          Selecione o tipo de pacote, peso aproximado e destino para visualizar a estimativa demonstrativa e enviar direto ao WhatsApp.
+        </p>
+      </div>
+
+      <div class="calc-wrapper">
+        <!-- Controles da Calculadora -->
+        <div class="calc-card reveal reveal-left">
+          <span class="calc-step-label">1. Tipo de pacote</span>
+          <div class="package-grid" id="packageGrid">
+            <button type="button" class="package-option selected" data-type="Documento / Envelope" data-base="28">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <strong>Documento / Envelope</strong>
+              <span>Contratos e papéis</span>
+            </button>
+
+            <button type="button" class="package-option" data-type="Pacote Pequeno" data-base="42">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              <strong>Pacote Pequeno</strong>
+              <span>Até 5 kg</span>
+            </button>
+
+            <button type="button" class="package-option" data-type="Caixa Média" data-base="65">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                <line x1="12" y1="12" x2="12" y2="16"></line>
+                <line x1="10" y1="14" x2="14" y2="14"></line>
+              </svg>
+              <strong>Caixa Média</strong>
+              <span>Até 15 kg</span>
+            </button>
+          </div>
+
+          <div class="weight-control">
+            <div class="weight-header">
+              <span class="calc-step-label" style="margin-bottom:0;">2. Peso aproximado (até 15 kg)</span>
+              <span class="weight-display" id="weightDisplay">2,0 kg</span>
+            </div>
+            <input type="range" id="weightRange" min="0.5" max="15" step="0.5" value="2" aria-label="Peso aproximado em quilogramas (máximo 15 kg)" />
+            <div class="weight-marks">
+              <span>0,5 kg</span>
+              <span>5 kg</span>
+              <span>10 kg</span>
+              <span>Até 15 kg</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="calc-step-label" for="calcOrigin">3. Cidade de origem</label>
+              <select id="calcOrigin" class="form-control">
+                <option value="São José / Florianópolis - SC" selected>São José / Florianópolis - SC</option>
+                <option value="Joinville - SC">Joinville - SC</option>
+                <option value="Curitiba - PR">Curitiba - PR</option>
+              </select>
+            </div>
+
+            <div>
+              <span class="calc-step-label">4. Perfil</span>
+              <div class="profile-toggle">
+                <button type="button" class="profile-btn selected" data-profile="Pessoa Física (PF)">PF</button>
+                <button type="button" class="profile-btn" data-profile="Empresa (PJ)">PJ</button>
+              </div>
+            </div>
+          </div>
+
+          <span class="calc-step-label">5. Cidade de destino</span>
+          <div class="dest-buttons" id="destButtons">
+            <button type="button" class="dest-btn" data-dest="Joinville - SC" data-mult="1.0">Joinville - SC</button>
+            <button type="button" class="dest-btn selected" data-dest="Curitiba - PR" data-mult="1.35">Curitiba - PR</button>
+            <button type="button" class="dest-btn" data-dest="Florianópolis - SC" data-mult="0.85">Florianópolis - SC</button>
+          </div>
+        </div>
+
+        <!-- Resultado Demonstrativo -->
+        <div class="result-card reveal reveal-right">
+          <span class="result-badge">Estimativa Demonstrativa</span>
+          <h3>Resumo da Simulação</h3>
+
+          <div class="price-box">
+            <div class="price-label">Faixa simbólica de apresentação</div>
+            <div class="price-value" id="priceRange">R$ 60 – R$ 78</div>
+            <div class="price-sla">Prazo: Mesmo dia à tarde • Rota diária</div>
+          </div>
+
+          <div class="summary-list">
+            <div class="summary-row">
+              <span>Perfil</span>
+              <strong id="sumProfile">Pessoa Física (PF)</strong>
+            </div>
+            <div class="summary-row">
+              <span>Tipo de pacote</span>
+              <strong id="sumType">Documento / Envelope</strong>
+            </div>
+            <div class="summary-row">
+              <span>Peso aproximado</span>
+              <strong id="sumWeight">2,0 kg</strong>
+            </div>
+            <div class="summary-row">
+              <span>Origem</span>
+              <strong id="sumOrigin">São José / Florianópolis - SC</strong>
+            </div>
+            <div class="summary-row">
+              <span>Destino</span>
+              <strong id="sumDest">Curitiba - PR</strong>
+            </div>
+          </div>
+
+          <div class="demo-disclaimer">
+            Simulação de apresentação — valores finais definidos após confirmação das métricas e rota.
+          </div>
+
+          <button type="button" class="btn btn-primary btn-shimmer btn-full" id="confirmQuoteWppBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.93 11.93 0 0 0 5.84 1.5h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.21-3.52-8.42zM12.07 21.85h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.69.97.98-3.6-.23-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.45-4.44 9.88-9.94 9.88zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+            </svg>
+            Confirmar Cotação no WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================
+       PONTO DE COLETA PRINCIPAL
+  ========================= -->
+  <section class="section section-white" id="ponto-coleta">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">Onde Deixar Sua Encomenda</span>
+        <h2 class="section-title">Ponto de Coleta Principal</h2>
+        <p class="section-subtitle">
+          Localização estratégica e de fácil acesso em São José/SC para agilizar o despacho do seu envio.
+        </p>
+      </div>
+
+      <div class="pickup-card reveal">
+        <div class="pickup-icon-box" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </div>
+
+        <div class="pickup-info">
+          <span class="pickup-badge">Ponto Oficial • Grande Florianópolis</span>
+          <h3>VJM Informática</h3>
+          <p class="pickup-address">
+            Av./Rua Vereador Walter Borges, 451 — Campinas, São José/SC, CEP 88101-030
+          </p>
+          <p class="pickup-ref">
+            <strong>Referência:</strong> Em frente ao Colégio ALPHA
+          </p>
+          <a href="https://www.google.com/maps/search/?api=1&query=Rua+Vereador+Walter+Borges,+451,+Campinas,+S%C3%A3o+Jos%C3%A9,+SC,+88101-030" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Ver no Google Maps
+          </a>
+        </div>
+      </div>
+
+      <p class="pickup-soon reveal">
+        Em breve novos pontos de coleta em Joinville e Curitiba.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================
+       RODAPÉ
+  ========================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <!-- LOGO OFICIAL NO RODAPÉ: Mesmo arquivo "logo-express.png" na pasta raiz junto ao index.html -->
+          <img
+            src="logo-express.png"
+            alt="EXPRESS - Entrega Rápida Diária"
+            class="logo-img-footer"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <svg style="display:none;" width="210" height="44" viewBox="0 0 260 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 8H52L49 17H28L25.5 23H45L42.5 31H23L20.5 37H44L41 46H8L18 8Z" fill="#FFFFFF"/>
+            <path d="M2 27H42L37 19L58 27L37 35L42 27Z" fill="#F9461C"/>
+            <path d="M8 25.2H40V28.8H8V25.2Z" fill="#F9461C"/>
+            <text x="66" y="31" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="0.5">EXPRESS</text>
+            <text x="67" y="45" fill="#F9461C" font-family="Montserrat, sans-serif" font-weight="800" font-style="italic" font-size="9.8" letter-spacing="0.9">ENTREGA RÁPIDA DIÁRIA</text>
+          </svg>
+        </div>
+
+        <div class="footer-route">
+          Florianópolis <span>•</span> Joinville <span>•</span> Curitiba
+        </div>
+
+        <button class="footer-contact" id="footerWppBtn" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.93 11.93 0 0 0 5.84 1.5h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.21-3.52-8.42zM12.07 21.85h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.69.97.98-3.6-.23-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.45-4.44 9.88-9.94 9.88zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          (48) 99112-2748
+        </button>
+      </div>
+
+      <div class="footer-bottom">
+        &copy; <span id="currentYear"></span> EXPRESS - Entrega Rápida Diária. Todos os direitos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================
+       BOTÃO FLUTUANTE WHATSAPP
+  ========================= -->
+  <button class="floating-wpp" id="floatingWppBtn" type="button" aria-label="Falar no WhatsApp">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.93 11.93 0 0 0 5.84 1.5h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.21-3.52-8.42zM12.07 21.85h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.69.97.98-3.6-.23-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.45-4.44 9.88-9.94 9.88zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+  </button>
+
+  <!-- =========================
+       JAVASCRIPT
+  ========================= -->
+  <script>
+    // Helper seguro para montar URL do WhatsApp dinamicamente
+    function openWhatsApp(message) {
+      const protocol = 'https://';
+      const host = 'wa.me/';
+      const phone = '5548991122748';
+      const url = protocol + host + phone + '?text=' + encodeURIComponent(message);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // Ano atual no rodapé
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Header scroll & progress bar
+    const scrollProgress = document.getElementById('scrollProgress');
+    const siteHeader = document.getElementById('siteHeader');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      scrollProgress.style.width = `${progress}%`;
+
+      if (scrollTop > 40) {
+        siteHeader.classList.add('scrolled');
+      } else {
+        siteHeader.classList.remove('scrolled');
+      }
+    });
+
+    // Menu mobile
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+      });
+    });
+
+    // Botões diretos de WhatsApp
+    document.getElementById('headerWppBtn').addEventListener('click', () => {
+      openWhatsApp('Olá! Gostaria de informações sobre a entrega expressa diária.');
+    });
+
+    document.getElementById('footerWppBtn').addEventListener('click', () => {
+      openWhatsApp('Olá! Vim pelo site da EXPRESS e quero fazer um envio.');
+    });
+
+    document.getElementById('floatingWppBtn').addEventListener('click', () => {
+      openWhatsApp('Olá! Gostaria de solicitar uma cotação expressa.');
+    });
+
+    // Scroll Reveal com IntersectionObserver
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // =========================
+    // MAPA INTERATIVO DA ROTA
+    // =========================
+    const cityData = {
+      fln: {
+        state: 'Santa Catarina • Origem Principal',
+        title: 'São José / Florianópolis',
+        desc: 'Ponto oficial de coleta na VJM Informática (Campinas, São José/SC). Recebimento ágil pela manhã para embarque imediato na rota expressa.',
+        road: 'BR-101 Norte',
+        time: 'Saída pela manhã',
+        mode: 'PF e PJ • Diário'
+      },
+      joi: {
+        state: 'Santa Catarina • Conexão Expressa',
+        title: 'Joinville',
+        desc: 'Parada estratégica no eixo norte catarinense com entregas e embarques rápidos rumo a Curitiba e Grande Florianópolis.',
+        road: 'BR-101 / BR-376',
+        time: 'Conexão meio do dia',
+        mode: 'PF e PJ • Diário'
+      },
+      cwb: {
+        state: 'Paraná • Destino no Mesmo Dia',
+        title: 'Curitiba',
+        desc: 'Chegada expressa pela BR-376 com distribuição na capital paranaense no mesmo dia durante a tarde, sem esperas de dias úteis.',
+        road: 'BR-376',
+        time: 'Entrega à tarde',
+        mode: 'PF e PJ • Diário'
+      }
+    };
+
+    const cityNodes = document.querySelectorAll('.city-node');
+    const cityPills = document.querySelectorAll('.city-pill');
+
+    function selectCity(key) {
+      const data = cityData[key];
+      if (!data) return;
+
+      cityNodes.forEach(n => n.classList.toggle('active', n.dataset.city === key));
+      cityPills.forEach(p => p.classList.toggle('active', p.dataset.city === key));
+
+      document.getElementById('cityState').textContent = data.state;
+      document.getElementById('cityTitle').textContent = data.title;
+      document.getElementById('cityDesc').textContent = data.desc;
+      document.getElementById('cityRoad').textContent = data.road;
+      document.getElementById('cityTime').textContent = data.time;
+      document.getElementById('cityMode').textContent = data.mode;
+    }
+
+    cityNodes.forEach(node => {
+      node.addEventListener('click', () => selectCity(node.dataset.city));
+      node.addEventListener('mouseenter', () => selectCity(node.dataset.city));
+    });
+
+    cityPills.forEach(pill => {
+      pill.addEventListener('click', () => selectCity(pill.dataset.city));
+    });
+
+    // =========================
+    // CALCULADORA (MODO APRESENTAÇÃO)
+    // =========================
+    let calcState = {
+      type: 'Documento / Envelope',
+      base: 28,
+      weight: 2.0,
+      origin: 'São José / Florianópolis - SC',
+      dest: 'Curitiba - PR',
+      destMult: 1.35,
+      profile: 'Pessoa Física (PF)'
+    };
+
+    const weightRange = document.getElementById('weightRange');
+    const weightDisplay = document.getElementById('weightDisplay');
+    const calcOrigin = document.getElementById('calcOrigin');
+
+    function formatBRL(value) {
+      return 'R$ ' + Math.round(value).toLocaleString('pt-BR');
+    }
+
+    function updateCalculatorUI() {
+      const formattedWeight = calcState.weight.toFixed(1).replace('.', ',') + ' kg';
+      weightDisplay.textContent = formattedWeight;
+
+      // Cálculo meramente demonstrativo para visualização de UX
+      const weightCost = calcState.weight * 4.5;
+      const estimatedLow = (calcState.base + weightCost) * calcState.destMult;
+      const estimatedHigh = estimatedLow * 1.28;
+
+      document.getElementById('priceRange').textContent = `${formatBRL(estimatedLow)} – ${formatBRL(estimatedHigh)}`;
+      document.getElementById('sumProfile').textContent = calcState.profile;
+      document.getElementById('sumType').textContent = calcState.type;
+      document.getElementById('sumWeight').textContent = formattedWeight;
+      document.getElementById('sumOrigin').textContent = calcState.origin;
+      document.getElementById('sumDest').textContent = calcState.dest;
+    }
+
+    document.querySelectorAll('.package-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.package-option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        calcState.type = btn.dataset.type;
+        calcState.base = Number(btn.dataset.base);
+        updateCalculatorUI();
+      });
+    });
+
+    weightRange.addEventListener('input', () => {
+      calcState.weight = Number(weightRange.value);
+      updateCalculatorUI();
+    });
+
+    calcOrigin.addEventListener('change', () => {
+      calcState.origin = calcOrigin.value;
+      updateCalculatorUI();
+    });
+
+    document.querySelectorAll('.dest-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dest-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        calcState.dest = btn.dataset.dest;
+        calcState.destMult = Number(btn.dataset.mult);
+        updateCalculatorUI();
+      });
+    });
+
+    document.querySelectorAll('.profile-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.profile-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        calcState.profile = btn.dataset.profile;
+        updateCalculatorUI();
+      });
+    });
+
+    document.getElementById('confirmQuoteWppBtn').addEventListener('click', () => {
+      const formattedWeight = calcState.weight.toFixed(1).replace('.', ',') + ' kg';
+      const estimateText = document.getElementById('priceRange').textContent;
+
+      let msg = `Olá! Fiz uma simulação no site da EXPRESS e gostaria de confirmar a cotação:\n\n`;
+      msg += `*Perfil:* ${calcState.profile}\n`;
+      msg += `*Tipo de Pacote:* ${calcState.type}\n`;
+      msg += `*Peso Aproximado:* ${formattedWeight}\n`;
+      msg += `*Origem:* ${calcState.origin}\n`;
+      msg += `*Destino:* ${calcState.dest}\n`;
+      msg += `*Estimativa exibida (apresentação):* ${estimateText}\n\n`;
+      msg += `Aguardo confirmação do valor final e horário de coleta/entrega!`;
+
+      openWhatsApp(msg);
+    });
+
+    // Inicializa a calculadora
+    updateCalculatorUI();
+  </script>
+</body>
+</html>
